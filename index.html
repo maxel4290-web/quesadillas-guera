@@ -82,6 +82,21 @@ h1 em{font-style:normal;color:var(--dorado2)}
 .listo p{font-size:18px;color:#c9f5e2;margin:0 0 26px}
 .listo .num{font-size:64px;font-weight:900;color:#fff}
 .listo .btn{background:#fff;color:#063b28;max-width:360px}
+.combo-btn{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:14px;border-radius:16px;margin:2px 0 8px;
+  border:1.5px dashed var(--dorado);background:rgba(196,151,59,.07)}
+.combo-btn .em{font-size:24px;width:44px;height:44px;display:grid;place-items:center;border-radius:12px;background:rgba(196,151,59,.15)}
+.combo-btn b{display:block;font-size:16px;color:var(--dorado2)}.combo-btn small{color:var(--gris);font-size:12px}
+.item.combo .em{background:rgba(196,151,59,.15)}
+.hoja{position:fixed;inset:0;z-index:15;display:none;align-items:flex-end;justify-content:center;background:rgba(0,0,0,.6)}
+.hoja.on{display:flex}
+.hoja .caja{width:100%;max-width:480px;background:var(--negro2);border:1px solid var(--linea);border-radius:26px 26px 0 0;padding:20px 18px calc(18px + env(safe-area-inset-bottom));animation:entra .3s ease}
+.hoja h3{margin:0 0 4px;font-size:22px}.hoja p{margin:0 0 14px;color:var(--gris);font-size:14px}
+.gsel{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px}
+.gsel button{padding:12px 6px;border-radius:14px;background:var(--panel);border:1.5px solid var(--linea);font-weight:700;font-size:14px;position:relative}
+.gsel button .em{display:block;font-size:26px;margin-bottom:4px}
+.gsel button.on{border-color:var(--menta);background:rgba(52,211,153,.1)}
+.gsel button.on:after{content:attr(data-n);position:absolute;top:5px;right:7px;width:20px;height:20px;border-radius:50%;background:var(--menta);color:#04140d;font-size:12px;display:grid;place-items:center}
+.gsel button:disabled{opacity:.3}
 .otro{margin:14px 0 22px;color:var(--gris);font-size:14px;text-decoration:underline}
 </style>
 </head>
@@ -141,6 +156,16 @@ h1 em{font-style:normal;color:var(--dorado2)}
   </section>
 </div>
 
+<div class="hoja" id="hoja">
+  <div class="caja">
+    <h3>🔀 Arma tu combinada</h3>
+    <p id="h-txt">Escoge 2 guisados para una misma quesadilla.</p>
+    <div class="gsel" id="gsel"></div>
+    <button class="btn" id="h-ok" disabled>Escoge 2 guisados</button>
+    <button class="otro" id="h-no" style="width:100%">Cancelar</button>
+  </div>
+</div>
+
 <div class="listo" id="listo">
   <div class="big">🔔</div>
   <h2>¡Tu pedido está listo!</h2>
@@ -172,26 +197,51 @@ function pintarModo(){
 }
 
 // --- menú ---
+function itemHtml(k){
+  const n = S.items[k] || 0, ok = G.hayItem(k), combo = G.esCombo(k), m = G.MENU.find(x => x.id === k);
+  const sub = !ok ? 'Se acabó por hoy' : combo ? 'Quesadilla combinada' : m.tipo;
+  return `<div class="item ${n ? 'sel' : ''} ${ok ? '' : 'agotado'} ${combo ? 'combo' : ''}" data-id="${k}">
+    <div class="em">${G.emojiItem(k)}</div>
+    <div class="n"><b>${G.nombreItem(k)}</b><small>${sub}</small></div>
+    <div class="ctr">${n ? `<button class="menos" aria-label="Quitar">−</button><output>${n}</output>` : ''}
+    <button class="mas" aria-label="Agregar" ${ok ? '' : 'disabled'}>+</button></div></div>`;
+}
 function pintarMenu(){
-  let html = '', tipo = '';
-  G.MENU.forEach(m => {
-    if (m.tipo !== tipo) { tipo = m.tipo; html += `<div class="seccion">${tipo === 'Quesadilla' ? 'Quesadillas' : 'Tostadas'}</div>`; }
-    const n = S.items[m.id] || 0, ok = G.E.disp[m.id];
-    html += `<div class="item ${n ? 'sel' : ''} ${ok ? '' : 'agotado'}" data-id="${m.id}">
-      <div class="em">${m.emoji}</div>
-      <div class="n"><b>${m.tipo === 'Quesadilla' ? m.nombre : m.nombre}</b><small>${ok ? (m.tipo === 'Quesadilla' ? 'Quesadilla' : 'Tostada') : 'Se acabó por hoy'}</small></div>
-      <div class="ctr">${n ? `<button class="menos" aria-label="Quitar">−</button><output>${n}</output>` : ''}
-      <button class="mas" aria-label="Agregar" ${ok ? '' : 'disabled'}>+</button></div></div>`;
-  });
+  let html = '<div class="seccion">Quesadillas</div>';
+  G.MENU.filter(m => m.tipo === 'Quesadilla').forEach(m => html += itemHtml(m.id));
+  html += `<button class="combo-btn" id="abrir-combo"><div class="em">🔀</div><div><b>Combinada</b><small>Junta ${G.COMBINA} guisados en una quesadilla</small></div></button>`;
+  Object.keys(S.items).filter(G.esCombo).forEach(k => html += itemHtml(k));
+  html += '<div class="seccion">Tostadas</div>';
+  G.MENU.filter(m => m.tipo === 'Tostada').forEach(m => html += itemHtml(m.id));
   $('#lista').innerHTML = html;
   const tot = G.totalPiezas(S.items), b = $('#a-datos');
   b.disabled = !tot;
   b.textContent = tot ? `Continuar · ${tot} ${tot === 1 ? 'pieza' : 'piezas'}` : 'Escoge tus quesadillas';
 }
+// hoja para armar combinada
+let sel = [];
+function pintarHoja(){
+  $('#gsel').innerHTML = G.MENU.filter(m => m.tipo === 'Quesadilla').map(m => {
+    const i = sel.indexOf(m.id);
+    return `<button data-g="${m.id}" class="${i >= 0 ? 'on' : ''}" data-n="${i + 1}" ${G.E.disp[m.id] ? '' : 'disabled'}><span class="em">${m.emoji}</span>${m.nombre}</button>`;
+  }).join('');
+  const ok = sel.length === G.COMBINA, b = $('#h-ok');
+  b.disabled = !ok;
+  b.textContent = ok ? 'Agregar: ' + G.nombreItem(G.claveCombo(sel)) : `Escoge ${G.COMBINA - sel.length} ${G.COMBINA - sel.length === 1 ? 'guisado más' : 'guisados'}`;
+}
+$('#gsel').onclick = e => {
+  const g = e.target.closest('[data-g]'); if (!g || g.disabled) return;
+  const id = g.dataset.g, i = sel.indexOf(id);
+  if (i >= 0) sel.splice(i, 1); else { if (sel.length >= G.COMBINA) sel.shift(); sel.push(id); }
+  pintarHoja();
+};
+$('#h-ok').onclick = () => { const k = G.claveCombo(sel); S.items[k] = (S.items[k] || 0) + 1; guardar(); $('#hoja').classList.remove('on'); pintarMenu(); };
+$('#h-no').onclick = () => $('#hoja').classList.remove('on');
 $('#lista').onclick = e => {
+  if (e.target.closest('#abrir-combo')) { sel = []; pintarHoja(); $('#hoja').classList.add('on'); return; }
   const it = e.target.closest('.item'); if (!it) return;
   const id = it.dataset.id;
-  if (e.target.classList.contains('mas') && G.E.disp[id]) S.items[id] = (S.items[id] || 0) + 1;
+  if (e.target.classList.contains('mas') && G.hayItem(id)) S.items[id] = (S.items[id] || 0) + 1;
   else if (e.target.classList.contains('menos')) { S.items[id]--; if (!S.items[id]) delete S.items[id]; }
   else return;
   guardar(); pintarMenu();
@@ -201,8 +251,8 @@ $('#volver-menu').onclick = () => ver('p-menu');
 
 // --- datos ---
 function pintarResumen(){
-  $('#resumen').innerHTML = G.MENU.filter(m => S.items[m.id]).map(m =>
-    `<div class="f"><span>${m.emoji} ${m.nombre}</span><b>× ${S.items[m.id]}</b></div>`).join('') +
+  $('#resumen').innerHTML = G.clavesOrden(S.items).map(k =>
+    `<div class="f"><span>${G.emojiItem(k)} ${G.nombreItem(k)}</span><b>× ${S.items[k]}</b></div>`).join('') +
     `<div class="f" style="border-top:1px solid var(--linea);margin-top:6px;padding-top:8px"><span>${S.modo === 'aqui' ? '🍽️ Para comer aquí' : '🛍️ Para llevar'}</span><b>${G.totalPiezas(S.items)} piezas</b></div>`;
 }
 $('#nombre').oninput = () => $('#enviar').disabled = $('#nombre').value.trim().length < 2;
@@ -210,7 +260,7 @@ $('#nombre').value = localStorage.getItem('guera-nombre') || '';
 $('#enviar').disabled = $('#nombre').value.trim().length < 2;
 $('#enviar').onclick = () => {
   // quitar lo que se acabó mientras escogía
-  Object.keys(S.items).forEach(id => { if (!G.E.disp[id]) delete S.items[id]; });
+  Object.keys(S.items).forEach(id => { if (!G.hayItem(id)) delete S.items[id]; });
   if (!G.totalPiezas(S.items)) { pintarMenu(); ver('p-menu'); return; }
   const nombre = $('#nombre').value.trim();
   localStorage.setItem('guera-nombre', nombre);
@@ -248,7 +298,8 @@ $('#nuevo').onclick = () => { S.pedido = null; avisado = false; guardar(); pinta
 let tPint = 0;
 G.alCambiar(() => { clearTimeout(tPint); tPint = setTimeout(() => {
   pintarMenu();
-  if (S.pedido) { const p = G.E.porId[S.pedido]; if (p && (p.estado === 'listo' || p.estado === 'entregado') && !$('#p-turno').classList.contains('on')) {} pintarTurno(); }
+  if (S.pedido) pintarTurno();
+  if ($('#hoja').classList.contains('on')) pintarHoja();
 }, 30); });
 
 // arranque

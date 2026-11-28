@@ -104,8 +104,22 @@
   function alRed(fn) { oyentesRed.push(fn); fn(estadoRed); }
 
   function totalPiezas(items) { return Object.values(items || {}).reduce((a, b) => a + b, 0); }
+  // Combinadas: la clave junta los guisados con "+", p. ej. "queso+chicharron"
+  const COMBINA = 2; // guisados por quesadilla combinada
+  const porId = {}; MENU.forEach(m => porId[m.id] = m);
+  const esCombo = k => k.indexOf('+') > 0;
+  const partes = k => k.split('+');
+  function claveCombo(ids) { return ids.slice().sort((a, b) => MENU.indexOf(porId[a]) - MENU.indexOf(porId[b])).join('+'); }
+  function nombreItem(k) { return esCombo(k) ? partes(k).map(i => porId[i] ? porId[i].nombre : i).join(' + ') : (porId[k] ? porId[k].nombre : k); }
+  function emojiItem(k) { return esCombo(k) ? '🔀' : (porId[k] ? porId[k].emoji : '•'); }
+  function hayItem(k) { return partes(k).every(i => E.disp[i] !== false); }
+  // orden: sencillas en el orden del menú y luego combinadas
+  function clavesOrden(items) {
+    const ks = Object.keys(items || {}).filter(k => items[k]);
+    return MENU.map(m => m.id).filter(id => ks.includes(id)).concat(ks.filter(esCombo));
+  }
   function textoItems(items) {
-    return MENU.filter(m => items[m.id]).map(m => items[m.id] + ' ' + m.nombre.toLowerCase()).join(', ');
+    return clavesOrden(items).map(k => items[k] + ' ' + (esCombo(k) ? (items[k] === 1 ? 'combinada' : 'combinadas') + ' de ' + partes(k).map(i => porId[i].nombre.toLowerCase()).join(' con ') : nombreItem(k).toLowerCase())).join(', ');
   }
   function hora(ts) { return new Date(ts).toLocaleTimeString('es-MX', { hour: '2-digit', minute: '2-digit' }); }
   function hace(ts) {
@@ -131,5 +145,6 @@
     } catch (e) {}
   }
 
-  window.Guera = { MENU, SALA, E, enviar, iniciar, alCambiar, alRed, uid, totalPiezas, textoItems, hora, hace, sonar };
+  window.Guera = { MENU, SALA, E, enviar, iniciar, alCambiar, alRed, uid, totalPiezas, textoItems, hora, hace, sonar,
+    COMBINA, esCombo, partes, claveCombo, nombreItem, emojiItem, hayItem, clavesOrden };
 })();

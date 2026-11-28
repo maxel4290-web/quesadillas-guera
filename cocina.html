@@ -33,6 +33,8 @@ main{padding:20px 22px 40px}
 .card ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px}
 .card li{display:flex;justify-content:space-between;align-items:center;font-size:17px;padding:6px 10px;background:var(--panel2);border-radius:10px}
 .card li b{font-size:20px;color:var(--menta)}
+.card li.cmb{background:rgba(196,151,59,.10);border:1px solid rgba(196,151,59,.35)}
+.card li small{font-size:11px;color:var(--dorado2);text-transform:uppercase;letter-spacing:.08em;margin-left:4px}
 .card .nota{font-size:14px;color:var(--dorado2);background:rgba(196,151,59,.1);padding:8px 10px;border-radius:10px}
 .card .chips{display:flex;gap:6px;flex-wrap:wrap}
 .yaesta{margin-top:4px;padding:20px;border-radius:18px;background:var(--menta);color:#04140d;font-size:22px;font-weight:900;
@@ -148,7 +150,10 @@ td.n{font-weight:900;color:var(--dorado2)}
     <p>Para quien llega sin teléfono. Queda en la misma lista y en la bitácora.</p>
     <input id="m-nombre" placeholder="Nombre" maxlength="24">
     <div class="seg"><button data-m="aqui" class="on">🍽️ Aquí</button><button data-m="llevar">🛍️ Para llevar</button></div>
+    <div class="seg"><button id="m-comb">🔀 Armar combinada</button></div>
+    <p id="m-ayuda" style="margin:-6px 0 10px;font-size:13px">Toca para sumar. Clic derecho o mantener para quitar.</p>
     <div class="mgrid" id="m-grid"></div>
+    <div id="m-lista" style="display:flex;flex-wrap:wrap;gap:6px;margin:-6px 0 14px"></div>
     <div class="fila"><button id="m-no">Cancelar</button><button class="si" id="m-si">Agregar pedido</button></div>
   </div>
 </div>
@@ -182,7 +187,7 @@ function card(p){
   return `<div class="card ${recientes.has(p.id) ? 'nuevo' : ''}">
     <div class="cab"><div class="num">#${p.num}</div><div class="who"><b>${esc(p.nombre)}</b><small>${G.hora(p.ts)} · ${G.hace(p.ts)}</small></div></div>
     <div class="chips"><span class="chip ${p.modo}">${p.modo === 'aqui' ? '🍽️ Aquí' : '🛍️ Para llevar'}</span><span class="chip ${o[0]}">${o[1]}</span></div>
-    <ul>${G.MENU.filter(m => p.items[m.id]).map(m => `<li><span>${m.emoji} ${m.nombre}</span><b>${p.items[m.id]}</b></li>`).join('')}</ul>
+    <ul>${G.clavesOrden(p.items).map(k => `<li class="${G.esCombo(k) ? 'cmb' : ''}"><span>${G.emojiItem(k)} ${G.nombreItem(k)}${G.esCombo(k) ? ' <small>combinada</small>' : ''}</span><b>${p.items[k]}</b></li>`).join('')}</ul>
     ${p.nota ? `<div class="nota">📝 ${esc(p.nota)}</div>` : ''}
     <button class="yaesta" data-listo="${p.id}">✅ Ya está</button></div>`;
 }
@@ -217,7 +222,8 @@ function pintarBitacora(){
   const digital = P.filter(p => p.origen !== 'mano').length;
   $('#kpis').innerHTML = `<div class="kpi"><small>Pedidos hoy</small><b>${P.length}</b></div><div class="kpi"><small>Piezas</small><b>${piezas}</b></div>
     <div class="kpi"><small>Tiempo promedio</small><b>${prom} min</b></div><div class="kpi"><small>Sin papel ni mensajes</small><b>${digital}</b></div>`;
-  $('#conteo').innerHTML = G.MENU.map(m => { const n = P.reduce((a, p) => a + (p.items[m.id] || 0), 0); return n ? `<span>${m.emoji} ${m.nombre}<b>${n}</b></span>` : ''; }).join('') ||
+  const tot = {}; P.forEach(p => Object.keys(p.items).forEach(k => tot[k] = (tot[k] || 0) + p.items[k]));
+  $('#conteo').innerHTML = G.clavesOrden(tot).map(k => `<span>${G.emojiItem(k)} ${G.nombreItem(k)}<b>${tot[k]}</b></span>`).join('') ||
     '<span style="color:var(--gris2)">Todavía no hay ventas hoy</span>';
   $('#tabla').innerHTML = P.slice().reverse().map(p => `<tr><td class="n">#${p.num}</td><td>${G.hora(p.ts)}</td><td>${esc(p.nombre)}${p.tel ? '<br><small style="color:var(--gris2)">' + p.tel + '</small>' : ''}</td>
     <td>${G.textoItems(p.items)}${p.nota ? '<br><small style="color:var(--dorado2)">' + esc(p.nota) + '</small>' : ''}</td><td>${p.modo === 'aqui' ? 'Aquí' : 'Llevar'}</td>
@@ -251,11 +257,27 @@ setInterval(() => { if (vista === 'pedidos') pintar(); }, 30000);
 
 // anotar a mano
 let mm = { modo: 'aqui', items: {} };
-function pintarM(){ $('#m-grid').innerHTML = G.MENU.map(m => `<button class="mi ${G.E.disp[m.id] ? '' : 'off'}" data-mi="${m.id}"><span class="em">${m.emoji}</span><div>${m.nombre}</div>${mm.items[m.id] ? '<output>' + mm.items[m.id] + '</output>' : ''}</button>`).join(''); }
-$('#abrir-mano').onclick = () => { mm = { modo: 'aqui', items: {} }; $('#m-nombre').value = ''; document.querySelectorAll('[data-m]').forEach(x => x.classList.toggle('on', x.dataset.m === 'aqui')); pintarM(); $('#modal').classList.add('on'); };
+let comb = null; // null = normal; [] = escogiendo guisados de una combinada
+function pintarM(){
+  $('#m-grid').innerHTML = G.MENU.filter(m => comb === null || m.tipo === 'Quesadilla').map(m => {
+    const n = comb === null ? mm.items[m.id] : (comb.indexOf(m.id) >= 0 ? '✓' : 0);
+    return `<button class="mi ${G.E.disp[m.id] ? '' : 'off'}" data-mi="${m.id}"><span class="em">${m.emoji}</span><div>${m.nombre}</div>${n ? '<output>' + n + '</output>' : ''}</button>`; }).join('');
+  const b = $('#m-comb'); b.classList.toggle('on', comb !== null);
+  b.textContent = comb === null ? '🔀 Armar combinada' : `🔀 Escoge ${G.COMBINA - comb.length} guisado${G.COMBINA - comb.length === 1 ? '' : 's'} · cancelar`;
+  $('#m-lista').innerHTML = Object.keys(mm.items).filter(G.esCombo).map(k => `<span class="chip llevar" data-qc="${k}">🔀 ${G.nombreItem(k)} × ${mm.items[k]} ✕</span>`).join('');
+}
+$('#m-comb').onclick = () => { comb = comb === null ? [] : null; pintarM(); };
+$('#m-lista').onclick = e => { const c = e.target.closest('[data-qc]'); if (!c) return; const k = c.dataset.qc; mm.items[k]--; if (!mm.items[k]) delete mm.items[k]; pintarM(); };
+$('#abrir-mano').onclick = () => { mm = { modo: 'aqui', items: {} }; comb = null; $('#m-nombre').value = ''; document.querySelectorAll('[data-m]').forEach(x => x.classList.toggle('on', x.dataset.m === 'aqui')); pintarM(); $('#modal').classList.add('on'); };
 $('#m-no').onclick = () => $('#modal').classList.remove('on');
 document.querySelectorAll('[data-m]').forEach(b => b.onclick = () => { mm.modo = b.dataset.m; document.querySelectorAll('[data-m]').forEach(x => x.classList.toggle('on', x === b)); });
-$('#m-grid').onclick = e => { const b = e.target.closest('[data-mi]'); if (!b || b.classList.contains('off')) return; mm.items[b.dataset.mi] = (mm.items[b.dataset.mi] || 0) + 1; pintarM(); };
+$('#m-grid').onclick = e => { const b = e.target.closest('[data-mi]'); if (!b || b.classList.contains('off')) return;
+  const id = b.dataset.mi;
+  if (comb !== null) {
+    const i = comb.indexOf(id); if (i >= 0) comb.splice(i, 1); else comb.push(id);
+    if (comb.length === G.COMBINA) { const k = G.claveCombo(comb); mm.items[k] = (mm.items[k] || 0) + 1; comb = null; }
+  } else mm.items[id] = (mm.items[id] || 0) + 1;
+  pintarM(); };
 $('#m-grid').oncontextmenu = e => { e.preventDefault(); const b = e.target.closest('[data-mi]'); if (b && mm.items[b.dataset.mi]) { mm.items[b.dataset.mi]--; if (!mm.items[b.dataset.mi]) delete mm.items[b.dataset.mi]; pintarM(); } };
 $('#m-si').onclick = () => {
   if (!G.totalPiezas(mm.items)) { toast('Escoge al menos una pieza'); return; }
