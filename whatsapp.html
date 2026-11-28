@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#202C33">
+<title>Quesadillas de la Güera · Chat (simulación)</title>
+<link rel="stylesheet" href="estilos.css">
+<style>
+html,body{height:100%}
+body{background:#0B141A;display:flex;justify-content:center}
+.chat{width:100%;max-width:480px;height:100dvh;display:flex;flex-direction:column;background:#0B141A}
+.cab{display:flex;align-items:center;gap:12px;padding:12px 14px;background:#202C33}
+.cab .sello{width:42px;height:42px;font-size:20px}
+.cab b{display:block;font-size:16px;color:#E9EDEF}
+.cab small{font-size:12px;color:#25D366}
+.cab .sim{margin-left:auto;font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:#C4973B;border:1px solid rgba(196,151,59,.5);border-radius:99px;padding:4px 8px}
+.msgs{flex:1;overflow-y:auto;padding:14px 12px 8px;display:flex;flex-direction:column;gap:8px;
+  background-image:radial-gradient(rgba(255,255,255,.03) 1.5px,transparent 1.5px);background-size:26px 26px}
+.aviso{align-self:center;max-width:90%;text-align:center;font-size:12px;color:#c9b27a;background:#1d2a30;border-radius:10px;padding:8px 12px;margin-bottom:4px}
+.b{max-width:84%;padding:8px 11px 5px;border-radius:12px;font-size:15px;line-height:1.38;color:#E9EDEF;white-space:pre-line;animation:entra .25s ease;word-wrap:break-word}
+.b.yo{align-self:flex-end;background:#005C4B;border-top-right-radius:4px}
+.b.bot{align-self:flex-start;background:#202C33;border-top-left-radius:4px}
+.b.listo{background:#0E5A3E;border:2px solid #34D399;box-shadow:0 0 24px rgba(52,211,153,.3);font-weight:700}
+.b .h{display:block;text-align:right;font-size:11px;color:rgba(233,237,239,.55);margin-top:2px}
+.b b{color:#fff}
+.esc{align-self:flex-start;background:#202C33;border-radius:12px;padding:12px 14px;display:flex;gap:5px}
+.esc i{width:8px;height:8px;border-radius:50%;background:#8696A0;animation:pt 1s infinite}
+.esc i:nth-child(2){animation-delay:.15s}.esc i:nth-child(3){animation-delay:.3s}
+@keyframes pt{0%,100%{opacity:.3}50%{opacity:1}}
+.rap{display:flex;gap:6px;flex-wrap:wrap;padding:6px 10px 0}
+.rap button{background:#202C33;color:#53BDEB;border-radius:18px;padding:9px 13px;font-size:14px;font-weight:600;border:1px solid #2a3942}
+.pie{display:flex;gap:8px;padding:8px 10px calc(10px + env(safe-area-inset-bottom));align-items:center}
+.pie input{flex:1;background:#2A3942;border:0;border-radius:22px;padding:12px 16px;color:#E9EDEF;font:inherit;font-size:16px;outline:none}
+.pie button{width:46px;height:46px;border-radius:50%;background:#00A884;font-size:20px;display:grid;place-items:center}
+</style>
+</head>
+<body>
+<div class="chat">
+  <div class="cab">
+    <div class="marca"><div class="sello">G</div></div>
+    <div><b>Quesadillas de la Güera</b><small id="estado">Asistente · en línea</small></div>
+    <span class="sim">Simulación</span>
+  </div>
+  <div class="msgs" id="msgs">
+    <div class="aviso">Así contestaría el asistente en el WhatsApp de la Güera. Escribe como cliente: «2 de queso y una combinada de chicharrón con queso».</div>
+  </div>
+  <div class="rap" id="rap"></div>
+  <form class="pie" id="f"><input id="t" autocomplete="off" placeholder="Mensaje"><button aria-label="Enviar">➤</button></form>
+</div>
+
+<script src="comun.js"></script>
+<script>
+const G = Guera, $ = s => document.querySelector(s);
+const ME = 'guera-wa-' + G.SALA;
+let C = JSON.parse(sessionStorage.getItem(ME) || 'null') || { paso: 'nuevo', items: {}, modo: null, nombre: '', pedido: null, avisos: {} };
+const guarda = () => sessionStorage.setItem(ME, JSON.stringify(C));
+const hora = () => new Date().toLocaleTimeString('es-MX', { hour: '2-digit', minute: '2-digit' });
+const esc = s => String(s).replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
+
+function burbuja(txt, quien, extra = ''){
+  const d = document.createElement('div');
+  d.className = 'b ' + quien + ' ' + extra;
+  d.innerHTML = txt + `<span class="h">${hora()}${quien === 'yo' ? ' ✓✓' : ''}</span>`;
+  $('#msgs').appendChild(d); $('#msgs').scrollTop = 1e9;
+}
+let cola = Promise.resolve();
+function bot(txt, botones = [], extra = ''){
+  cola = cola.then(() => new Promise(res => {
+    rap([]);
+    const e = document.createElement('div'); e.className = 'esc'; e.innerHTML = '<i></i><i></i><i></i>';
+    $('#msgs').appendChild(e); $('#msgs').scrollTop = 1e9; $('#estado').textContent = 'escribiendo…';
+    setTimeout(() => { e.remove(); $('#estado').textContent = 'Asistente · en línea'; burbuja(txt, 'bot', extra); rap(botones); res(); },
+      Math.min(1600, 550 + txt.length * 6));
+  }));
+}
+function rap(bs){ $('#rap').innerHTML = bs.map(b => `<button type="button">${b}</button>`).join(''); }
+$('#rap').onclick = e => { const b = e.target.closest('button'); if (b) recibir(b.textContent); };
+$('#f').onsubmit = e => { e.preventDefault(); const v = $('#t').value.trim(); if (v) { $('#t').value = ''; recibir(v); } };
+
+// ---------- entender el mensaje ----------
+const norm = s => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+const NUM = { un: 1, una: 1, uno: 1, dos: 2, tres: 3, cuatro: 4, cinco: 5, seis: 6, siete: 7, ocho: 8, nueve: 9, diez: 10, media: 6, docena: 12 };
+const ALIAS = [['queso', /\bquesos?\b(?!adilla)/], ['picadillo', /picadillo/], ['panza', /panza|pancita|menudo/], ['chicharron', /chicharr?on/],
+  ['tinga', /tinga/], ['hongos', /hongo|champi/], ['sesos', /seso/]];
+function entender(texto){
+  let t = ' ' + norm(texto).replace(/[!¡¿?]/g, ' ') + ' ';
+  t = t.replace(/\bmedia docena\b/g, ' 6 ');
+  Object.keys(NUM).forEach(w => t = t.replace(new RegExp('\\b' + w + '\\b', 'g'), ' ' + NUM[w] + ' '));
+  const items = {};
+  t.split(/,|;|\.|\by\b|\bmas\b|\btambien\b|\n/).forEach(seg => {
+    if (!seg.trim()) return;
+    const m = seg.match(/\b(\d{1,2})\b/); const n = m ? Math.min(20, +m[1]) : 1;
+    if (/tostad/.test(seg)) {
+      if (/pata/.test(seg)) items.tpata = (items.tpata || 0) + n;
+      else if (/tinga/.test(seg)) items.ttinga = (items.ttinga || 0) + n;
+      return;
+    }
+    const hall = ALIAS.map(([id, re]) => { const r = seg.search(re); return r >= 0 ? [id, r] : null; }).filter(Boolean).sort((a, b) => a[1] - b[1]).map(x => x[0]);
+    if (!hall.length) return;
+    const k = hall.length >= 2 ? G.claveCombo(hall.slice(0, G.COMBINA)) : hall[0];
+    items[k] = (items[k] || 0) + n;
+  });
+  return items;
+}
+const textoPedido = items => G.clavesOrden(items).map(k => `• ${items[k]} ${G.esCombo(k) ? (items[k] > 1 ? 'combinadas' : 'combinada') + ' de ' + G.partes(k).map(i => G.MENU.find(m => m.id === i).nombre.toLowerCase()).join(' con ') : nombreSencilla(k, items[k])}`).join('\n');
+function nombreSencilla(k, n){
+  const m = G.MENU.find(x => x.id === k);
+  if (m.tipo === 'Tostada') return (n > 1 ? 'tostadas' : 'tostada') + m.nombre.slice(7).toLowerCase();
+  return 'de ' + m.nombre.toLowerCase();
+}
+function menuTexto(){
+  const q = G.MENU.filter(m => m.tipo === 'Quesadilla'), t = G.MENU.filter(m => m.tipo === 'Tostada');
+  const fila = m => G.E.disp[m.id] ? `${m.emoji} ${m.nombre}` : `<s>${m.nombre}</s> (se acabó)`;
+  return `<b>Quesadillas</b>\n${q.map(fila).join('\n')}\n🔀 Combinadas de 2 guisados\n\n<b>Tostadas</b>\n${t.map(fila).join('\n')}`;
+}
+
+// ---------- conversación ----------
+function recibir(txt){
+  burbuja(esc(txt), 'yo');
+  const n = norm(txt);
+  if (/horario|abren|cierran|hora/.test(n) && C.paso !== 'nombre') return bot('Abrimos <b>[horario real de la Güera]</b>. Puedes dejar tu pedido por aquí y te avisamos cuando esté. 😊');
+  if (/donde|ubicacion|direccion/.test(n) && C.paso !== 'nombre') return bot('Estamos en <b>[dirección real]</b>. 📍');
+  if (/precio|cuesta|cuanto|cobran/.test(n) && C.paso !== 'nombre') return bot('Los precios te los damos al pagar en el local 😊 ¿Qué te preparamos?');
+  if (/^(menu|ver menu|que hay|que tienen)/.test(n) || /que (guisados|hay|tienen)/.test(n)) { if (C.paso === 'nuevo' || C.paso === 'listo') C.paso = 'pidiendo'; guarda(); return bot('Esto es lo que hay hoy:\n\n' + menuTexto() + '\n\nEscríbeme tu pedido así: <b>«2 de queso y 1 combinada de chicharrón con queso»</b>', ['2 de queso y 1 de tinga', '1 combinada de hongos con queso']); }
+
+  if (C.paso === 'modo') {
+    if (/aqui|comer|mesa/.test(n)) C.modo = 'aqui'; else if (/llevar|para llevar|lleva/.test(n)) C.modo = 'llevar';
+    else return bot('¿Para comer aquí o para llevar?', ['🍽️ Para comer aquí', '🛍️ Para llevar']);
+    C.paso = C.nombre ? 'confirmar' : 'nombre'; guarda();
+    return C.nombre ? confirmar() : bot('¿A nombre de quién lo anoto?');
+  }
+  if (C.paso === 'nombre') {
+    C.nombre = txt.replace(/^(soy|a nombre de|me llamo)\s+/i, '').trim().slice(0, 24) || 'Cliente';
+    C.nombre = C.nombre.charAt(0).toUpperCase() + C.nombre.slice(1); C.paso = 'confirmar'; guarda(); return confirmar();
+  }
+  if (C.paso === 'confirmar') {
+    if (/^(si|sí|va|ok|dale|claro|correcto|mandalo|confirmo|listo)/.test(n) || /mandar|cocina/.test(n)) return mandar();
+    if (/cambiar|no\b|otra vez|borra/.test(n)) { C.items = {}; C.paso = 'pidiendo'; guarda(); return bot('Va, empecemos de nuevo. ¿Qué te preparamos?', ['Ver menú']); }
+  }
+  // ¿trae pedido?
+  const it = entender(txt);
+  if (Object.keys(it).length) {
+    const fuera = Object.keys(it).filter(k => !G.hayItem(k));
+    fuera.forEach(k => delete it[k]);
+    Object.keys(it).forEach(k => C.items[k] = (C.items[k] || 0) + it[k]);
+    let pre = fuera.length ? `Hoy ya se nos acabó: <b>${fuera.map(k => G.nombreItem(k).toLowerCase()).join(', ')}</b> 😔\n\n` : '';
+    if (!G.totalPiezas(C.items)) { guarda(); return bot(pre + '¿Qué más te preparamos?', ['Ver menú']); }
+    pre += `Anotado ✍️\n${textoPedido(C.items)}`;
+    if (C.paso === 'confirmar') { guarda(); return confirmar(pre); }
+    C.paso = C.modo ? (C.nombre ? 'confirmar' : 'nombre') : 'modo'; guarda();
+    if (C.paso === 'modo') return bot(pre + '\n\n¿Para comer aquí o para llevar?', ['🍽️ Para comer aquí', '🛍️ Para llevar']);
+    if (C.paso === 'nombre') return bot(pre + '\n\n¿A nombre de quién lo anoto?');
+    return confirmar(pre);
+  }
+  if (C.paso === 'nuevo' || C.paso === 'listo' || /hola|buen|que tal/.test(n)) {
+    C.paso = 'pidiendo'; guarda();
+    return bot('¡Hola! 👋 Soy el asistente de <b>Quesadillas de la Güera</b> 🫓\nTe tomo tu pedido por aquí y te aviso cuando esté listo.\n\n' + menuTexto(), ['2 de queso y 1 de tinga', '1 combinada de chicharrón con queso', 'Ver menú']);
+  }
+  bot('No te entendí bien 😅 Escríbeme qué quieres, por ejemplo: <b>«3 de queso y 1 tostada de pata»</b>', ['Ver menú']);
+}
+function confirmar(pre){
+  const txt = (pre ? pre + '\n\n' : '') + `Tu pedido, <b>${esc(C.nombre)}</b>:\n${textoPedido(C.items)}\n${C.modo === 'aqui' ? '🍽️ Para comer aquí' : '🛍️ Para llevar'}\n\n¿Lo mando a la cocina?`;
+  bot(txt, ['✅ Sí, mándalo', '✏️ Cambiar pedido']);
+}
+function mandar(){
+  Object.keys(C.items).forEach(k => { if (!G.hayItem(k)) delete C.items[k]; });
+  if (!G.totalPiezas(C.items)) { C.paso = 'pidiendo'; guarda(); return bot('Uy, lo que pediste se acaba de terminar 😔 ¿Te preparo otra cosa?', ['Ver menú']); }
+  const m = G.enviar({ t: 'pedido', id: G.uid(), nombre: C.nombre, tel: '4420000000', modo: C.modo, items: { ...C.items }, origen: 'wa' });
+  C.pedido = m.id; C.items = {}; C.paso = 'esperando'; C.avisos = {}; guarda();
+  setTimeout(() => { const p = G.E.porId[m.id]; bot(`¡Listo! ✅ Ya está en la cocina.\nTu número es el <b>#${p ? p.num : '—'}</b>. Te aviso por aquí en cuanto esté. 🫓`); }, 400);
+}
+// avisos que llegan de la cocina
+G.alCambiar(m => {
+  if (m.t !== 'estado' || !C.pedido || m.id !== C.pedido || C.avisos[m.estado]) return;
+  const p = G.E.porId[C.pedido]; if (!p) return;
+  C.avisos[m.estado] = 1; guarda();
+  if (m.estado === 'visto') bot('🔥 Ya lo están preparando.');
+  if (m.estado === 'listo') {
+    bot(`🔔 <b>¡${esc(p.nombre)}, tu pedido #${p.num} ya está listo!</b>\n${p.modo === 'aqui' ? 'Ya va a tu lugar. ¡Buen provecho!' : 'Pasa por él al mostrador.'} ¡Gracias! 🫓`, ['Hacer otro pedido'], 'listo');
+    G.sonar('listo'); C.paso = 'listo'; guarda();
+  }
+});
+G.iniciar();
+setTimeout(() => { if (C.paso === 'nuevo') rap(['Hola', '¿Qué guisados hay?', '2 de queso y 1 combinada de chicharrón con queso']); }, 300);
+</script>
+</body>
+</html>

@@ -202,7 +202,7 @@ function pintar(){
   document.title = (pend.length ? '(' + pend.length + ') ' : '') + 'Güera · Cocina';
   if (vista === 'pedidos') {
     $('#pendientes').innerHTML = pend.length ? pend.map(card).join('') :
-      '<div class="vacio"><b>🫓</b>Sin pedidos por ahora.<br>Cuando un cliente acerque su teléfono a la base, aparece aquí solo.</div>';
+      '<div class="vacio"><b>🫓</b>Sin pedidos por ahora.<br>Cuando un cliente pida por la base NFC o por WhatsApp, aparece aquí solo.</div>';
     $('#listos').innerHTML = lis.slice(0, 12).map(p => `<div class="mini ${p.estado === 'entregado' ? 'ent' : ''}"><div class="num">#${p.num}</div>
       <div class="who">${esc(p.nombre)}<small>${p.modo === 'aqui' ? 'Aquí' : 'Para llevar'} · avisado ${G.hora(p.hist.listo || p.ts)}</small></div>
       ${p.estado === 'listo' ? `<button data-ent="${p.id}">Entregado</button>` : '<small style="color:var(--gris2)">Entregado</small>'}</div>`).join('') ||

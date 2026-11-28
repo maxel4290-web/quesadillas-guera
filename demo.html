@@ -19,24 +19,33 @@ body{min-height:100vh;overflow:hidden;background:
 .tab{width:min(980px,calc(100vw - 460px));height:min(640px,calc(100vh - 140px));border-radius:30px;padding:14px;background:#1b1f23;box-shadow:0 0 0 2px #2c3238,0 40px 80px rgba(0,0,0,.6)}
 iframe{width:100%;height:100%;border:0;border-radius:34px;background:var(--negro)}
 .tab iframe{border-radius:18px}
-.flujo{position:absolute;left:calc(50% - 300px);top:50%;font-size:28px;opacity:0}
+.modos{display:flex;gap:6px;background:#121518;border:1px solid #242a30;padding:4px;border-radius:14px}
+.modos button{padding:8px 14px;border-radius:10px;font-weight:700;font-size:13px;color:var(--gris)}
+.modos button.on{background:#181c20;color:var(--blanco);box-shadow:inset 0 0 0 1px #242a30}
+.modos button.on[data-c=wa]{color:#25D366}.modos button.on[data-c=nfc]{color:var(--menta)}
+.cel iframe{display:none}.cel iframe.on{display:block}
 .nfc{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:6px;background:rgba(52,211,153,.15);color:var(--menta);font-size:12px}
 </style>
 </head>
 <body>
 <div class="cab">
-  <h1><b>Quesadillas de la Güera</b> · pedidos sin papel y sin contestar mensajes</h1>
+  <h1><b>Quesadillas de la Güera</b> · pedidos por NFC y WhatsApp, sin papel y sin contestar mensajes</h1>
   <div class="dl"><svg viewBox="0 0 32 32"><path d="M3 3h6.5v19.5H21V29H3z" fill="#F5F5F7"/><path d="M29 29h-6.5V9.5H11V3h18z" fill="#34D399"/></svg>Doble L Digital</div>
 </div>
 <div class="escena">
-  <div class="disp"><div class="et"><span class="nfc">))</span>Celular del cliente</div><div class="cel"><iframe id="f1" title="Cliente"></iframe></div></div>
+  <div class="disp"><div class="modos"><button class="on" data-c="nfc">📲 Pide en la base NFC</button><button data-c="wa">💬 Pide por WhatsApp</button></div><div class="cel"><iframe id="f1" class="on" title="Cliente"></iframe><iframe id="f3" title="WhatsApp"></iframe></div></div>
   <div class="disp"><div class="et">🧑‍🍳 Tablet de la cocina</div><div class="tab"><iframe id="f2" title="Cocina"></iframe></div></div>
 </div>
 <script>
 // Pasa los mensajes entre los dos marcos (funciona también sin internet)
 const q = location.search || '';
-const f = [document.getElementById('f1'), document.getElementById('f2')];
-f[0].src = 'index.html' + q; f[1].src = 'cocina.html' + q;
+const f = [document.getElementById('f1'), document.getElementById('f2'), document.getElementById('f3')];
+f[0].src = 'index.html' + q; f[1].src = 'cocina.html' + q; f[2].src = 'whatsapp.html' + q;
+document.querySelectorAll('.modos button').forEach(b => b.onclick = () => {
+  document.querySelectorAll('.modos button').forEach(x => x.classList.toggle('on', x === b));
+  f[0].classList.toggle('on', b.dataset.c === 'nfc'); f[2].classList.toggle('on', b.dataset.c === 'wa');
+});
+if (location.hash === '#wa') document.querySelector('[data-c=wa]').click();
 window.addEventListener('message', e => {
   if (!e.data || !e.data.__guera) return;
   f.forEach(fr => { if (fr.contentWindow !== e.source) fr.contentWindow.postMessage(e.data, '*'); });
