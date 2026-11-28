@@ -1,0 +1,32 @@
+/* Paleta oficial Doble L (2026-11-27) */
+:root{
+  --negro:#060708; --negro2:#0d0f11; --panel:#121518; --panel2:#181c20; --linea:#242a30;
+  --menta:#34D399; --verde:#087F53; --dorado:#C4973B; --dorado2:#E2B860; --rojo:#FF5A5F;
+  --blanco:#F5F5F7; --gris:#9aa3ad; --gris2:#6b7480; --wa:#25D366;
+  --r:18px;
+  font-family: Inter, "SF Pro Display", -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--negro);color:var(--blanco)}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+.marca{display:flex;align-items:center;gap:10px}
+.marca .sello{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;
+  background:radial-gradient(circle at 35% 30%,var(--dorado2),var(--dorado) 60%,#8a6624);
+  color:#1b1306;font-weight:900;font-size:22px;box-shadow:0 0 0 3px rgba(196,151,59,.25)}
+.marca .t1{font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:var(--dorado2);font-weight:700}
+.marca .t2{font-size:19px;font-weight:800;letter-spacing:-.01em;line-height:1.05}
+.dl{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--gris2)}
+.dl svg{width:14px;height:14px}
+.punto{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--gris);
+  padding:5px 10px;border-radius:99px;background:var(--panel2);border:1px solid var(--linea)}
+.punto i{width:8px;height:8px;border-radius:50%;background:var(--dorado)}
+.punto.ok i{background:var(--menta);box-shadow:0 0 10px var(--menta)}
+.punto.mal i{background:var(--rojo)}
+.chip{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:700;padding:4px 10px;border-radius:99px}
+.chip.aqui{background:rgba(52,211,153,.14);color:var(--menta)}
+.chip.llevar{background:rgba(196,151,59,.16);color:var(--dorado2)}
+.chip.wa{background:rgba(37,211,102,.14);color:var(--wa)}
+.chip.amano{background:rgba(154,163,173,.14);color:var(--gris)}
+.chip.nfc{background:rgba(52,211,153,.10);color:#9ff0cf}
+@keyframes entra{from{opacity:0;transform:translateY(14px) scale(.98)}to{opacity:1;transform:none}}
+@keyframes late{0%,100%{box-shadow:0 0 0 0 rgba(52,211,153,.55)}50%{box-shadow:0 0 0 14px rgba(52,211,153,0)}}

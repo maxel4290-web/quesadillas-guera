@@ -1,0 +1,262 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#060708">
+<title>Quesadillas de la Güera · Haz tu pedido</title>
+<link rel="stylesheet" href="estilos.css">
+<style>
+body{min-height:100dvh;background:
+  radial-gradient(120% 60% at 50% -10%,rgba(196,151,59,.18),transparent 60%),
+  radial-gradient(90% 50% at 100% 110%,rgba(8,127,83,.25),transparent 60%),var(--negro)}
+.app{max-width:480px;margin:0 auto;min-height:100dvh;display:flex;flex-direction:column;padding:18px 18px 0}
+header{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+.pant{display:none;flex:1;flex-direction:column;animation:entra .35s ease}
+.pant.on{display:flex}
+h1{font-size:30px;line-height:1.05;margin:18px 0 6px;letter-spacing:-.02em}
+h1 em{font-style:normal;color:var(--dorado2)}
+.sub{color:var(--gris);margin:0 0 22px;font-size:15px;line-height:1.4}
+.grande{display:flex;align-items:center;gap:16px;width:100%;text-align:left;padding:22px;border-radius:22px;
+  background:var(--panel);border:1px solid var(--linea);margin-bottom:14px;transition:.15s}
+.grande:active{transform:scale(.98)}
+.grande .ic{font-size:38px;width:62px;height:62px;border-radius:18px;display:grid;place-items:center;background:var(--panel2)}
+.grande b{display:block;font-size:20px}
+.grande span{color:var(--gris);font-size:14px}
+.grande.aqui .ic{background:rgba(52,211,153,.12)} .grande.llevar .ic{background:rgba(196,151,59,.15)}
+.nota-nfc{margin-top:auto;padding:14px 0 22px;color:var(--gris2);font-size:12px;text-align:center}
+.barra-modo{display:flex;justify-content:space-between;align-items:center;margin:4px 0 12px}
+.barra-modo button{color:var(--gris);font-size:13px;text-decoration:underline}
+.seccion{font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:var(--dorado2);font-weight:700;margin:14px 2px 8px}
+.item{display:flex;align-items:center;gap:12px;padding:12px 12px 12px 14px;border-radius:16px;background:var(--panel);
+  border:1px solid var(--linea);margin-bottom:8px;transition:.25s}
+.item .em{font-size:26px;width:44px;height:44px;display:grid;place-items:center;border-radius:12px;background:var(--panel2)}
+.item .n{flex:1} .item .n b{display:block;font-size:16px} .item .n small{color:var(--gris2);font-size:12px}
+.item.sel{border-color:rgba(52,211,153,.55);background:linear-gradient(90deg,rgba(52,211,153,.10),var(--panel) 70%)}
+.item.agotado{opacity:.38;filter:grayscale(1)}
+.item.agotado .n small{color:var(--rojo);font-weight:700}
+.ctr{display:flex;align-items:center;gap:6px}
+.ctr button{width:38px;height:38px;border-radius:12px;background:var(--panel2);font-size:22px;font-weight:700;border:1px solid var(--linea)}
+.ctr button.mas{background:var(--verde);border-color:var(--verde)}
+.ctr output{min-width:24px;text-align:center;font-weight:800;font-size:18px}
+.pie{position:sticky;bottom:0;margin:10px -18px 0;padding:14px 18px calc(14px + env(safe-area-inset-bottom));
+  background:linear-gradient(transparent,var(--negro) 30%)}
+.btn{width:100%;padding:18px;border-radius:18px;font-size:18px;font-weight:800;background:var(--menta);color:#04140d;
+  box-shadow:0 10px 30px rgba(52,211,153,.25);transition:.15s}
+.btn:disabled{background:var(--panel2);color:var(--gris2);box-shadow:none}
+.btn:active{transform:scale(.98)}
+.campo{display:block;margin-bottom:14px}
+.campo span{display:block;font-size:13px;color:var(--gris);margin-bottom:6px}
+.campo input,.campo textarea{width:100%;padding:16px;border-radius:14px;border:1px solid var(--linea);background:var(--panel);
+  color:var(--blanco);font:inherit;font-size:17px;outline:none}
+.campo input:focus,.campo textarea:focus{border-color:var(--menta)}
+.resumen{background:var(--panel);border:1px solid var(--linea);border-radius:16px;padding:14px 16px;margin-bottom:16px}
+.resumen .f{display:flex;justify-content:space-between;padding:4px 0;font-size:15px}
+.resumen .f b{color:var(--dorado2)}
+/* turno */
+.turno{flex:1;display:flex;flex-direction:column;align-items:center;text-align:center;padding-top:6px}
+.boleto{width:100%;border-radius:26px;padding:22px 20px;background:linear-gradient(160deg,#15191c,#0b0d0f);
+  border:1px solid var(--linea);position:relative;overflow:hidden}
+.boleto:before{content:"";position:absolute;inset:-40% -20% auto;height:70%;background:radial-gradient(closest-side,rgba(196,151,59,.22),transparent)}
+.boleto .et{font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:var(--gris)}
+.boleto .num{font-size:96px;font-weight:900;line-height:1;margin:6px 0;letter-spacing:-.04em;
+  background:linear-gradient(180deg,#fff,var(--dorado2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.boleto .quien{font-size:18px;font-weight:700}
+.boleto .que{color:var(--gris);font-size:14px;margin-top:6px}
+.pasos{display:flex;width:100%;margin:22px 0 10px;position:relative}
+.paso{flex:1;display:flex;flex-direction:column;align-items:center;gap:8px;font-size:12px;color:var(--gris2);position:relative}
+.paso i{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:var(--panel2);border:2px solid var(--linea);font-style:normal;z-index:1;transition:.3s}
+.paso:not(:last-child):after{content:"";position:absolute;top:17px;left:50%;width:100%;height:2px;background:var(--linea)}
+.paso.ok{color:var(--blanco)} .paso.ok i{background:var(--verde);border-color:var(--menta)}
+.paso.ok:not(:last-child):after{background:var(--menta)}
+.paso.ahora i{animation:late 1.6s infinite}
+.antes{color:var(--gris);font-size:15px;margin:8px 0 16px}
+.antes b{color:var(--blanco)}
+.aviso-wa{display:flex;gap:10px;align-items:center;text-align:left;font-size:13px;color:var(--gris);background:rgba(37,211,102,.07);
+  border:1px solid rgba(37,211,102,.2);border-radius:14px;padding:12px 14px;width:100%}
+.listo{position:fixed;inset:0;z-index:20;display:none;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:30px;
+  background:radial-gradient(circle at 50% 40%,#0f7a52,#063b28 60%,#04140d)}
+.listo.on{display:flex;animation:entra .4s ease}
+.listo .big{font-size:110px;line-height:1;animation:late 1.4s infinite;border-radius:50%}
+.listo h2{font-size:38px;margin:18px 0 6px;letter-spacing:-.02em}
+.listo p{font-size:18px;color:#c9f5e2;margin:0 0 26px}
+.listo .num{font-size:64px;font-weight:900;color:#fff}
+.listo .btn{background:#fff;color:#063b28;max-width:360px}
+.otro{margin:14px 0 22px;color:var(--gris);font-size:14px;text-decoration:underline}
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="marca"><div class="sello">G</div><div><div class="t1">Quesadillas de la</div><div class="t2">Güera</div></div></div>
+    <span class="punto" id="red"><i></i><span>Conectando</span></span>
+  </header>
+
+  <!-- 1 · Bienvenida -->
+  <section class="pant on" id="p-inicio">
+    <h1>¡Hola! Pide sin hacer fila <em>ni esperar mensaje</em>.</h1>
+    <p class="sub">Escoge, manda tu pedido y te avisamos en esta misma pantalla cuando esté listo.</p>
+    <button class="grande aqui" data-modo="aqui"><div class="ic">🍽️</div><div><b>Para comer aquí</b><span>Te lo llevamos a tu lugar</span></div></button>
+    <button class="grande llevar" data-modo="llevar"><div class="ic">🛍️</div><div><b>Para llevar</b><span>Pasas por él cuando te avisemos</span></div></button>
+    <div class="nota-nfc">Acercaste tu teléfono a la base · Quesadillas de la Güera</div>
+  </section>
+
+  <!-- 2 · Menú -->
+  <section class="pant" id="p-menu">
+    <div class="barra-modo"><span id="modo-txt" class="chip aqui">🍽️ Para comer aquí</span><button id="cambiar-modo">Cambiar</button></div>
+    <div id="lista"></div>
+    <div class="pie"><button class="btn" id="a-datos" disabled>Escoge tus quesadillas</button></div>
+  </section>
+
+  <!-- 3 · Datos -->
+  <section class="pant" id="p-datos">
+    <h1 style="margin-top:4px">Casi listo</h1>
+    <p class="sub">Sólo tu nombre para cantar tu pedido.</p>
+    <div class="resumen" id="resumen"></div>
+    <label class="campo"><span>Tu nombre</span><input id="nombre" autocomplete="given-name" maxlength="24" placeholder="Ej. Laura"></label>
+    <label class="campo"><span>WhatsApp (opcional, para avisarte también ahí)</span><input id="tel" inputmode="tel" maxlength="14" placeholder="10 dígitos"></label>
+    <label class="campo"><span>¿Algo especial? (opcional)</span><input id="nota" maxlength="60" placeholder="Ej. una sin crema"></label>
+    <div class="pie"><button class="btn" id="enviar" disabled>Mandar pedido</button>
+      <button class="otro" id="volver-menu" style="width:100%">← Cambiar mi pedido</button></div>
+  </section>
+
+  <!-- 4 · Turno -->
+  <section class="pant" id="p-turno">
+    <div class="turno">
+      <div class="boleto">
+        <div class="et">Tu turno</div>
+        <div class="num" id="t-num">—</div>
+        <div class="quien" id="t-quien"></div>
+        <div class="que" id="t-que"></div>
+      </div>
+      <div class="pasos">
+        <div class="paso" id="s1"><i>✓</i>Enviado</div>
+        <div class="paso" id="s2"><i>🔥</i>En la plancha</div>
+        <div class="paso" id="s3"><i>🔔</i>¡Listo!</div>
+      </div>
+      <div class="antes" id="t-antes"></div>
+      <div class="aviso-wa" id="t-wa">💬 <span>Deja esta pantalla abierta: aquí te avisamos con sonido. <b id="t-wa2"></b></span></div>
+      <button class="otro" id="nuevo">Hacer otro pedido</button>
+    </div>
+  </section>
+</div>
+
+<div class="listo" id="listo">
+  <div class="big">🔔</div>
+  <h2>¡Tu pedido está listo!</h2>
+  <div class="num" id="l-num"></div>
+  <p id="l-txt">Pasa por él al mostrador</p>
+  <button class="btn" id="l-ok">¡Voy!</button>
+</div>
+
+<script src="comun.js"></script>
+<script>
+const G = Guera, $ = s => document.querySelector(s);
+const S = JSON.parse(localStorage.getItem('guera-cli-' + G.SALA) || 'null') || { modo: null, items: {}, pedido: null };
+function guardar(){ localStorage.setItem('guera-cli-' + G.SALA, JSON.stringify(S)); }
+function ver(id){ document.querySelectorAll('.pant').forEach(p => p.classList.toggle('on', p.id === id)); scrollTo(0,0); }
+
+G.alRed(s => {
+  const el = $('#red');
+  el.className = 'punto ' + (s === 'enlazado' ? 'ok' : s === 'local' ? 'mal' : '');
+  el.lastElementChild.textContent = s === 'enlazado' ? 'Abierto · en línea' : s === 'local' ? 'Sin internet' : 'Conectando';
+});
+
+// --- modo ---
+document.querySelectorAll('[data-modo]').forEach(b => b.onclick = () => { S.modo = b.dataset.modo; guardar(); pintarModo(); ver('p-menu'); });
+$('#cambiar-modo').onclick = () => ver('p-inicio');
+function pintarModo(){
+  const t = $('#modo-txt');
+  t.className = 'chip ' + S.modo;
+  t.textContent = S.modo === 'aqui' ? '🍽️ Para comer aquí' : '🛍️ Para llevar';
+}
+
+// --- menú ---
+function pintarMenu(){
+  let html = '', tipo = '';
+  G.MENU.forEach(m => {
+    if (m.tipo !== tipo) { tipo = m.tipo; html += `<div class="seccion">${tipo === 'Quesadilla' ? 'Quesadillas' : 'Tostadas'}</div>`; }
+    const n = S.items[m.id] || 0, ok = G.E.disp[m.id];
+    html += `<div class="item ${n ? 'sel' : ''} ${ok ? '' : 'agotado'}" data-id="${m.id}">
+      <div class="em">${m.emoji}</div>
+      <div class="n"><b>${m.tipo === 'Quesadilla' ? m.nombre : m.nombre}</b><small>${ok ? (m.tipo === 'Quesadilla' ? 'Quesadilla' : 'Tostada') : 'Se acabó por hoy'}</small></div>
+      <div class="ctr">${n ? `<button class="menos" aria-label="Quitar">−</button><output>${n}</output>` : ''}
+      <button class="mas" aria-label="Agregar" ${ok ? '' : 'disabled'}>+</button></div></div>`;
+  });
+  $('#lista').innerHTML = html;
+  const tot = G.totalPiezas(S.items), b = $('#a-datos');
+  b.disabled = !tot;
+  b.textContent = tot ? `Continuar · ${tot} ${tot === 1 ? 'pieza' : 'piezas'}` : 'Escoge tus quesadillas';
+}
+$('#lista').onclick = e => {
+  const it = e.target.closest('.item'); if (!it) return;
+  const id = it.dataset.id;
+  if (e.target.classList.contains('mas') && G.E.disp[id]) S.items[id] = (S.items[id] || 0) + 1;
+  else if (e.target.classList.contains('menos')) { S.items[id]--; if (!S.items[id]) delete S.items[id]; }
+  else return;
+  guardar(); pintarMenu();
+};
+$('#a-datos').onclick = () => { pintarResumen(); ver('p-datos'); $('#nombre').focus(); };
+$('#volver-menu').onclick = () => ver('p-menu');
+
+// --- datos ---
+function pintarResumen(){
+  $('#resumen').innerHTML = G.MENU.filter(m => S.items[m.id]).map(m =>
+    `<div class="f"><span>${m.emoji} ${m.nombre}</span><b>× ${S.items[m.id]}</b></div>`).join('') +
+    `<div class="f" style="border-top:1px solid var(--linea);margin-top:6px;padding-top:8px"><span>${S.modo === 'aqui' ? '🍽️ Para comer aquí' : '🛍️ Para llevar'}</span><b>${G.totalPiezas(S.items)} piezas</b></div>`;
+}
+$('#nombre').oninput = () => $('#enviar').disabled = $('#nombre').value.trim().length < 2;
+$('#nombre').value = localStorage.getItem('guera-nombre') || '';
+$('#enviar').disabled = $('#nombre').value.trim().length < 2;
+$('#enviar').onclick = () => {
+  // quitar lo que se acabó mientras escogía
+  Object.keys(S.items).forEach(id => { if (!G.E.disp[id]) delete S.items[id]; });
+  if (!G.totalPiezas(S.items)) { pintarMenu(); ver('p-menu'); return; }
+  const nombre = $('#nombre').value.trim();
+  localStorage.setItem('guera-nombre', nombre);
+  const m = G.enviar({ t: 'pedido', id: G.uid(), nombre, tel: $('#tel').value.replace(/\D/g, ''), nota: $('#nota').value.trim(),
+    modo: S.modo, items: { ...S.items }, origen: 'nfc' });
+  S.pedido = m.id; S.items = {}; guardar(); $('#nota').value = '';
+  pintarTurno(); ver('p-turno');
+};
+
+// --- turno ---
+let avisado = false;
+function pintarTurno(){
+  const p = G.E.porId[S.pedido];
+  if (!p) { $('#t-num').textContent = '…'; return; }
+  $('#t-num').textContent = '#' + p.num;
+  $('#t-quien').textContent = p.nombre + ' · ' + (p.modo === 'aqui' ? 'para comer aquí' : 'para llevar');
+  $('#t-que').textContent = G.textoItems(p.items) + (p.nota ? ' · ' + p.nota : '');
+  const fase = { enviado: 1, visto: 2, listo: 3, entregado: 3 }[p.estado];
+  ['s1', 's2', 's3'].forEach((s, i) => { const el = $('#' + s); el.classList.toggle('ok', i < fase); el.classList.toggle('ahora', i === fase - 1 && fase < 3); });
+  const antes = G.E.pedidos.filter(x => x.num < p.num && (x.estado === 'enviado' || x.estado === 'visto')).length;
+  $('#t-antes').innerHTML = p.estado === 'listo' || p.estado === 'entregado' ? '¡Ya salió tu pedido!' :
+    antes ? `Hay <b>${antes}</b> ${antes === 1 ? 'pedido' : 'pedidos'} antes que el tuyo` : p.estado === 'visto' ? '<b>Ya lo están preparando</b>' : 'Mandando a la cocina…';
+  $('#t-wa2').textContent = p.tel ? 'También te llegará por WhatsApp.' : '';
+  if (p.estado === 'listo' && !avisado) {
+    avisado = true;
+    $('#l-num').textContent = '#' + p.num;
+    $('#l-txt').textContent = p.modo === 'aqui' ? 'Ya va a tu lugar · ¡buen provecho!' : 'Pasa por él al mostrador';
+    $('#listo').classList.add('on'); G.sonar('listo');
+    navigator.vibrate && navigator.vibrate([300, 120, 300, 120, 500]);
+  }
+}
+$('#l-ok').onclick = () => $('#listo').classList.remove('on');
+$('#nuevo').onclick = () => { S.pedido = null; avisado = false; guardar(); pintarMenu(); ver(S.modo ? 'p-menu' : 'p-inicio'); };
+
+let tPint = 0;
+G.alCambiar(() => { clearTimeout(tPint); tPint = setTimeout(() => {
+  pintarMenu();
+  if (S.pedido) { const p = G.E.porId[S.pedido]; if (p && (p.estado === 'listo' || p.estado === 'entregado') && !$('#p-turno').classList.contains('on')) {} pintarTurno(); }
+}, 30); });
+
+// arranque
+if (S.modo) pintarModo();
+pintarMenu();
+if (S.pedido) { avisado = true; pintarTurno(); ver('p-turno'); setTimeout(() => {
+  const p = G.E.porId[S.pedido]; if (!p) { S.pedido = null; guardar(); ver(S.modo ? 'p-menu' : 'p-inicio'); } else if (p.estado !== 'listo') avisado = false; }, 2500); }
+G.iniciar();
+</script>
+</body>
+</html>

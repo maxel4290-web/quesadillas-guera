@@ -1,0 +1,279 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#060708">
+<title>Güera · Cocina</title>
+<link rel="stylesheet" href="estilos.css">
+<style>
+body{min-height:100vh;background:radial-gradient(80% 50% at 0% 0%,rgba(8,127,83,.18),transparent 60%),var(--negro)}
+.top{display:flex;align-items:center;gap:16px;padding:14px 22px;border-bottom:1px solid var(--linea);background:rgba(6,7,8,.85);
+  position:sticky;top:0;z-index:5;backdrop-filter:blur(10px)}
+.tabs{display:flex;gap:6px;margin-left:18px;background:var(--panel);padding:5px;border-radius:14px;border:1px solid var(--linea)}
+.tabs button{padding:10px 18px;border-radius:10px;font-weight:700;color:var(--gris);font-size:15px;position:relative}
+.tabs button.on{background:var(--panel2);color:var(--blanco);box-shadow:inset 0 0 0 1px var(--linea)}
+.tabs .badge{position:absolute;top:2px;right:4px;min-width:18px;height:18px;border-radius:9px;background:var(--rojo);color:#fff;font-size:11px;display:grid;place-items:center;padding:0 5px}
+.tabs .badge[hidden]{display:none}
+.der{margin-left:auto;display:flex;align-items:center;gap:12px}
+.reloj{font-size:22px;font-weight:800;font-variant-numeric:tabular-nums}
+main{padding:20px 22px 40px}
+.vista{display:none}.vista.on{display:block;animation:entra .3s ease}
+/* pedidos */
+.cols{display:grid;grid-template-columns:1fr 340px;gap:20px;align-items:start}
+.col-t{display:flex;align-items:center;justify-content:space-between;margin:0 2px 12px}
+.col-t h2{margin:0;font-size:15px;letter-spacing:.16em;text-transform:uppercase;color:var(--gris)}
+.col-t h2 b{color:var(--blanco);font-size:18px;margin-left:6px;letter-spacing:0}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px}
+.card{background:var(--panel);border:1px solid var(--linea);border-radius:22px;padding:16px;display:flex;flex-direction:column;gap:10px;animation:entra .35s ease}
+.card.nuevo{border-color:var(--menta);box-shadow:0 0 0 1px var(--menta),0 0 40px rgba(52,211,153,.18)}
+.card .cab{display:flex;align-items:flex-start;gap:12px}
+.card .num{font-size:44px;font-weight:900;line-height:.9;letter-spacing:-.03em;color:var(--dorado2)}
+.card .who{flex:1} .card .who b{display:block;font-size:20px} .card .who small{color:var(--gris2);font-size:13px}
+.card ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px}
+.card li{display:flex;justify-content:space-between;align-items:center;font-size:17px;padding:6px 10px;background:var(--panel2);border-radius:10px}
+.card li b{font-size:20px;color:var(--menta)}
+.card .nota{font-size:14px;color:var(--dorado2);background:rgba(196,151,59,.1);padding:8px 10px;border-radius:10px}
+.card .chips{display:flex;gap:6px;flex-wrap:wrap}
+.yaesta{margin-top:4px;padding:20px;border-radius:18px;background:var(--menta);color:#04140d;font-size:22px;font-weight:900;
+  box-shadow:0 10px 30px rgba(52,211,153,.25);transition:.12s}
+.yaesta:active{transform:scale(.97)}
+.vacio{border:2px dashed var(--linea);border-radius:22px;padding:40px;text-align:center;color:var(--gris2);font-size:17px}
+.vacio b{display:block;font-size:40px;margin-bottom:6px}
+.listos .mini{display:flex;align-items:center;gap:12px;background:var(--panel);border:1px solid var(--linea);border-radius:16px;padding:12px 14px;margin-bottom:8px;animation:entra .3s}
+.mini .num{font-size:26px;font-weight:900;color:var(--menta);min-width:52px}
+.mini .who{flex:1;font-size:15px} .mini .who small{display:block;color:var(--gris2);font-size:12px}
+.mini button{padding:10px 12px;border-radius:12px;background:var(--panel2);border:1px solid var(--linea);font-size:13px;font-weight:700;color:var(--gris)}
+.mini.ent{opacity:.45}
+.mano{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;padding:16px;border-radius:16px;border:1px dashed var(--dorado);color:var(--dorado2);font-weight:800;font-size:16px;margin-bottom:16px;background:rgba(196,151,59,.06)}
+/* guisados */
+.g-intro{color:var(--gris);margin:0 0 18px;font-size:16px}
+.guis{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px}
+.gui{position:relative;border-radius:22px;padding:20px;min-height:150px;text-align:left;background:var(--panel);border:2px solid rgba(52,211,153,.5);
+  display:flex;flex-direction:column;justify-content:space-between;transition:.2s}
+.gui .em{font-size:40px}
+.gui b{font-size:21px;display:block}
+.gui .est{font-size:14px;font-weight:800;color:var(--menta);display:flex;align-items:center;gap:8px}
+.sw{position:absolute;top:18px;right:18px;width:58px;height:32px;border-radius:99px;background:var(--verde);transition:.2s}
+.sw:after{content:"";position:absolute;top:4px;left:30px;width:24px;height:24px;border-radius:50%;background:#fff;transition:.2s}
+.gui.off{border-color:rgba(255,90,95,.45);background:linear-gradient(160deg,rgba(255,90,95,.08),var(--panel))}
+.gui.off .em{filter:grayscale(1);opacity:.5}
+.gui.off .est{color:var(--rojo)}
+.gui.off .sw{background:#3a2224}.gui.off .sw:after{left:4px;background:var(--rojo)}
+/* bitácora */
+.b-res{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:18px}
+.kpi{background:var(--panel);border:1px solid var(--linea);border-radius:18px;padding:14px 16px}
+.kpi small{color:var(--gris);font-size:13px}.kpi b{display:block;font-size:30px;font-weight:900;margin-top:2px}
+.conteo{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px}
+.conteo span{background:var(--panel);border:1px solid var(--linea);border-radius:12px;padding:8px 12px;font-size:14px}
+.conteo b{color:var(--dorado2);margin-left:4px}
+table{width:100%;border-collapse:collapse;background:var(--panel);border-radius:18px;overflow:hidden;border:1px solid var(--linea)}
+th,td{text-align:left;padding:12px 14px;border-bottom:1px solid var(--linea);font-size:15px;vertical-align:top}
+th{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--gris2);background:var(--panel2)}
+td.n{font-weight:900;color:var(--dorado2)}
+.est-b{font-size:12px;font-weight:800;padding:4px 9px;border-radius:99px;white-space:nowrap}
+.est-b.enviado,.est-b.visto{background:rgba(196,151,59,.16);color:var(--dorado2)}
+.est-b.listo{background:rgba(52,211,153,.15);color:var(--menta)}
+.est-b.entregado{background:var(--panel2);color:var(--gris)}
+.acc{display:flex;gap:10px;justify-content:flex-end;margin-bottom:14px}
+.acc button{padding:11px 16px;border-radius:12px;background:var(--panel);border:1px solid var(--linea);font-weight:700;font-size:14px}
+/* modal */
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.7);display:none;align-items:center;justify-content:center;z-index:30;padding:20px}
+.modal.on{display:flex}
+.caja{background:var(--negro2);border:1px solid var(--linea);border-radius:24px;padding:22px;width:min(640px,100%);max-height:92vh;overflow:auto;animation:entra .25s}
+.caja h3{margin:0 0 4px;font-size:22px}.caja p{margin:0 0 16px;color:var(--gris)}
+.caja input{width:100%;padding:14px;border-radius:12px;border:1px solid var(--linea);background:var(--panel);color:var(--blanco);font:inherit;font-size:17px;margin-bottom:12px}
+.seg{display:flex;gap:8px;margin-bottom:14px}.seg button{flex:1;padding:14px;border-radius:12px;background:var(--panel);border:1px solid var(--linea);font-weight:800}
+.seg button.on{border-color:var(--menta);color:var(--menta);background:rgba(52,211,153,.08)}
+.mgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:16px}
+.mi{background:var(--panel);border:1px solid var(--linea);border-radius:14px;padding:12px;text-align:center;position:relative}
+.mi .em{font-size:26px}.mi div{font-size:13px;font-weight:700;margin-top:4px}
+.mi output{position:absolute;top:6px;right:8px;background:var(--menta);color:#04140d;font-weight:900;border-radius:99px;min-width:24px;height:24px;display:grid;place-items:center;font-size:13px}
+.mi.off{opacity:.3}
+.fila{display:flex;gap:10px}.fila button{flex:1;padding:16px;border-radius:14px;font-weight:800;font-size:17px;background:var(--panel);border:1px solid var(--linea)}
+.fila .si{background:var(--menta);color:#04140d;border:0}
+.toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%) translateY(120px);background:var(--panel2);border:1px solid var(--menta);color:var(--blanco);
+  padding:14px 20px;border-radius:16px;font-weight:700;z-index:40;transition:.35s;box-shadow:0 20px 50px rgba(0,0,0,.5)}
+.toast.on{transform:translateX(-50%)}
+.enlace{font-size:12px;color:var(--gris2)}
+@media (max-width:900px){.cols{grid-template-columns:1fr}.b-res{grid-template-columns:repeat(2,1fr)}.tabs{margin-left:0}.top{flex-wrap:wrap}}
+</style>
+</head>
+<body>
+<div class="top">
+  <div class="marca"><div class="sello">G</div><div><div class="t1">Cocina</div><div class="t2">Güera</div></div></div>
+  <nav class="tabs">
+    <button class="on" data-v="pedidos">Pedidos<span class="badge" id="b-ped" hidden>0</span></button>
+    <button data-v="guisados">Lo que hay</button>
+    <button data-v="bitacora">Bitácora</button>
+  </nav>
+  <div class="der">
+    <span class="punto" id="red"><i></i><span>Conectando</span></span>
+    <span class="reloj" id="reloj"></span>
+  </div>
+</div>
+
+<main>
+  <section class="vista on" id="v-pedidos">
+    <div class="cols">
+      <div>
+        <div class="col-t"><h2>Por preparar <b id="n-pend">0</b></h2></div>
+        <div class="grid" id="pendientes"></div>
+      </div>
+      <div class="listos">
+        <button class="mano" id="abrir-mano">✍️ Anotar pedido a mano</button>
+        <div class="col-t"><h2>Listos <b id="n-list">0</b></h2></div>
+        <div id="listos"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="vista" id="v-guisados">
+    <p class="g-intro">Toca un guisado cuando se acabe. Los clientes lo ven al instante y ya no lo pueden pedir.</p>
+    <div class="guis" id="guis"></div>
+  </section>
+
+  <section class="vista" id="v-bitacora">
+    <div class="acc"><span class="enlace" id="enlace" style="margin-right:auto;align-self:center"></span>
+      <button id="exportar">⬇️ Descargar del día</button><button id="cerrar-dia">🌙 Cerrar el día</button></div>
+    <div class="b-res" id="kpis"></div>
+    <div class="conteo" id="conteo"></div>
+    <table><thead><tr><th>#</th><th>Hora</th><th>Nombre</th><th>Pedido</th><th>Dónde</th><th>Llegó por</th><th>Estado</th></tr></thead><tbody id="tabla"></tbody></table>
+  </section>
+</main>
+
+<div class="modal" id="modal">
+  <div class="caja">
+    <h3>Anotar a mano</h3>
+    <p>Para quien llega sin teléfono. Queda en la misma lista y en la bitácora.</p>
+    <input id="m-nombre" placeholder="Nombre" maxlength="24">
+    <div class="seg"><button data-m="aqui" class="on">🍽️ Aquí</button><button data-m="llevar">🛍️ Para llevar</button></div>
+    <div class="mgrid" id="m-grid"></div>
+    <div class="fila"><button id="m-no">Cancelar</button><button class="si" id="m-si">Agregar pedido</button></div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script src="comun.js"></script>
+<script>
+const G = Guera, $ = s => document.querySelector(s);
+let vista = 'pedidos', listo = false;
+const recientes = new Set();
+
+G.alRed(s => {
+  const el = $('#red');
+  el.className = 'punto ' + (s === 'enlazado' ? 'ok' : s === 'local' ? 'mal' : '');
+  el.lastElementChild.textContent = s === 'enlazado' ? 'Enlazado' : s === 'local' ? 'Sólo este equipo' : 'Conectando';
+});
+setInterval(() => $('#reloj').textContent = new Date().toLocaleTimeString('es-MX', { hour: '2-digit', minute: '2-digit' }), 1000);
+
+document.querySelectorAll('.tabs button').forEach(b => b.onclick = () => {
+  vista = b.dataset.v;
+  document.querySelectorAll('.tabs button').forEach(x => x.classList.toggle('on', x === b));
+  document.querySelectorAll('.vista').forEach(v => v.classList.toggle('on', v.id === 'v-' + vista));
+  pintar();
+});
+
+function toast(t){ const el = $('#toast'); el.textContent = t; el.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove('on'), 2600); }
+const ORIGEN = { nfc: ['nfc', '📲 Base NFC'], wa: ['wa', '💬 WhatsApp'], mano: ['amano', '✍️ A mano'] };
+
+function card(p){
+  const o = ORIGEN[p.origen] || ORIGEN.nfc;
+  return `<div class="card ${recientes.has(p.id) ? 'nuevo' : ''}">
+    <div class="cab"><div class="num">#${p.num}</div><div class="who"><b>${esc(p.nombre)}</b><small>${G.hora(p.ts)} · ${G.hace(p.ts)}</small></div></div>
+    <div class="chips"><span class="chip ${p.modo}">${p.modo === 'aqui' ? '🍽️ Aquí' : '🛍️ Para llevar'}</span><span class="chip ${o[0]}">${o[1]}</span></div>
+    <ul>${G.MENU.filter(m => p.items[m.id]).map(m => `<li><span>${m.emoji} ${m.nombre}</span><b>${p.items[m.id]}</b></li>`).join('')}</ul>
+    ${p.nota ? `<div class="nota">📝 ${esc(p.nota)}</div>` : ''}
+    <button class="yaesta" data-listo="${p.id}">✅ Ya está</button></div>`;
+}
+function esc(s){ return String(s || '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])); }
+
+function pintar(){
+  const P = G.E.pedidos;
+  const pend = P.filter(p => p.estado === 'enviado' || p.estado === 'visto');
+  const lis = P.filter(p => p.estado === 'listo' || p.estado === 'entregado').slice().reverse();
+  $('#n-pend').textContent = pend.length; $('#n-list').textContent = lis.filter(p => p.estado === 'listo').length;
+  const b = $('#b-ped'); b.hidden = !pend.length || vista === 'pedidos'; b.textContent = pend.length;
+  document.title = (pend.length ? '(' + pend.length + ') ' : '') + 'Güera · Cocina';
+  if (vista === 'pedidos') {
+    $('#pendientes').innerHTML = pend.length ? pend.map(card).join('') :
+      '<div class="vacio"><b>🫓</b>Sin pedidos por ahora.<br>Cuando un cliente acerque su teléfono a la base, aparece aquí solo.</div>';
+    $('#listos').innerHTML = lis.slice(0, 12).map(p => `<div class="mini ${p.estado === 'entregado' ? 'ent' : ''}"><div class="num">#${p.num}</div>
+      <div class="who">${esc(p.nombre)}<small>${p.modo === 'aqui' ? 'Aquí' : 'Para llevar'} · avisado ${G.hora(p.hist.listo || p.ts)}</small></div>
+      ${p.estado === 'listo' ? `<button data-ent="${p.id}">Entregado</button>` : '<small style="color:var(--gris2)">Entregado</small>'}</div>`).join('') ||
+      '<div style="color:var(--gris2);font-size:14px;padding:6px">Aquí quedan los pedidos ya avisados.</div>';
+  }
+  if (vista === 'guisados') {
+    $('#guis').innerHTML = G.MENU.map(m => { const ok = G.E.disp[m.id]; return `<button class="gui ${ok ? '' : 'off'}" data-g="${m.id}">
+      <span class="sw"></span><span class="em">${m.emoji}</span><span><b>${m.nombre}</b><span class="est">${ok ? '● Hay' : '● Se acabó'}</span></span></button>`; }).join('');
+  }
+  if (vista === 'bitacora') pintarBitacora();
+}
+
+function pintarBitacora(){
+  const P = G.E.pedidos, piezas = P.reduce((a, p) => a + G.totalPiezas(p.items), 0);
+  const ent = P.filter(p => p.hist.listo);
+  const prom = ent.length ? Math.round(ent.reduce((a, p) => a + (p.hist.listo - p.ts), 0) / ent.length / 60000) : 0;
+  const digital = P.filter(p => p.origen !== 'mano').length;
+  $('#kpis').innerHTML = `<div class="kpi"><small>Pedidos hoy</small><b>${P.length}</b></div><div class="kpi"><small>Piezas</small><b>${piezas}</b></div>
+    <div class="kpi"><small>Tiempo promedio</small><b>${prom} min</b></div><div class="kpi"><small>Sin papel ni mensajes</small><b>${digital}</b></div>`;
+  $('#conteo').innerHTML = G.MENU.map(m => { const n = P.reduce((a, p) => a + (p.items[m.id] || 0), 0); return n ? `<span>${m.emoji} ${m.nombre}<b>${n}</b></span>` : ''; }).join('') ||
+    '<span style="color:var(--gris2)">Todavía no hay ventas hoy</span>';
+  $('#tabla').innerHTML = P.slice().reverse().map(p => `<tr><td class="n">#${p.num}</td><td>${G.hora(p.ts)}</td><td>${esc(p.nombre)}${p.tel ? '<br><small style="color:var(--gris2)">' + p.tel + '</small>' : ''}</td>
+    <td>${G.textoItems(p.items)}${p.nota ? '<br><small style="color:var(--dorado2)">' + esc(p.nota) + '</small>' : ''}</td><td>${p.modo === 'aqui' ? 'Aquí' : 'Llevar'}</td>
+    <td>${(ORIGEN[p.origen] || ORIGEN.nfc)[1]}</td><td><span class="est-b ${p.estado}">${{ enviado: 'Nuevo', visto: 'Preparando', listo: 'Avisado', entregado: 'Entregado' }[p.estado]}</span></td></tr>`).join('') ||
+    '<tr><td colspan="7" style="color:var(--gris2);text-align:center;padding:30px">La bitácora del día empieza con el primer pedido.</td></tr>';
+  $('#enlace').textContent = 'Liga para la base NFC: ' + location.href.replace(/cocina\.html.*/, 'index.html') + (G.SALA !== 'guera-demo-7k2q' ? '?sala=' + G.SALA : '');
+}
+
+document.body.addEventListener('click', e => {
+  const l = e.target.closest('[data-listo]');
+  if (l) { const p = G.E.porId[l.dataset.listo]; G.enviar({ t: 'estado', id: p.id, estado: 'listo' });
+    toast(`🔔 Avisado: #${p.num} ${p.nombre}` + (p.tel ? ' · también por WhatsApp' : '')); return; }
+  const en = e.target.closest('[data-ent]');
+  if (en) { G.enviar({ t: 'estado', id: en.dataset.ent, estado: 'entregado' }); return; }
+  const g = e.target.closest('[data-g]');
+  if (g) { const id = g.dataset.g, ok = !G.E.disp[id]; G.enviar({ t: 'menu', disp: { [id]: ok } });
+    const m = G.MENU.find(x => x.id === id); toast(ok ? `✅ ${m.nombre}: ya hay otra vez` : `⛔ ${m.nombre}: se quitó del menú de los clientes`); }
+});
+
+// pedidos nuevos: sonido, marca y "visto" automático
+G.alCambiar(m => {
+  if (m.t === 'pedido' && listo) {
+    recientes.add(m.id); setTimeout(() => { recientes.delete(m.id); pintar(); }, 8000);
+    G.sonar('nuevo'); const p = G.E.porId[m.id]; if (p) toast(`📲 Nuevo pedido #${p.num} · ${p.nombre}`);
+  }
+  if (m.t === 'pedido') setTimeout(() => { const p = G.E.porId[m.id]; if (p && p.estado === 'enviado') G.enviar({ t: 'estado', id: p.id, estado: 'visto' }); }, listo ? 900 : 3000);
+  clearTimeout(pintar.t); pintar.t = setTimeout(pintar, 30);
+});
+setTimeout(() => listo = true, 2500); // después del historial
+setInterval(() => { if (vista === 'pedidos') pintar(); }, 30000);
+
+// anotar a mano
+let mm = { modo: 'aqui', items: {} };
+function pintarM(){ $('#m-grid').innerHTML = G.MENU.map(m => `<button class="mi ${G.E.disp[m.id] ? '' : 'off'}" data-mi="${m.id}"><span class="em">${m.emoji}</span><div>${m.nombre}</div>${mm.items[m.id] ? '<output>' + mm.items[m.id] + '</output>' : ''}</button>`).join(''); }
+$('#abrir-mano').onclick = () => { mm = { modo: 'aqui', items: {} }; $('#m-nombre').value = ''; document.querySelectorAll('[data-m]').forEach(x => x.classList.toggle('on', x.dataset.m === 'aqui')); pintarM(); $('#modal').classList.add('on'); };
+$('#m-no').onclick = () => $('#modal').classList.remove('on');
+document.querySelectorAll('[data-m]').forEach(b => b.onclick = () => { mm.modo = b.dataset.m; document.querySelectorAll('[data-m]').forEach(x => x.classList.toggle('on', x === b)); });
+$('#m-grid').onclick = e => { const b = e.target.closest('[data-mi]'); if (!b || b.classList.contains('off')) return; mm.items[b.dataset.mi] = (mm.items[b.dataset.mi] || 0) + 1; pintarM(); };
+$('#m-grid').oncontextmenu = e => { e.preventDefault(); const b = e.target.closest('[data-mi]'); if (b && mm.items[b.dataset.mi]) { mm.items[b.dataset.mi]--; if (!mm.items[b.dataset.mi]) delete mm.items[b.dataset.mi]; pintarM(); } };
+$('#m-si').onclick = () => {
+  if (!G.totalPiezas(mm.items)) { toast('Escoge al menos una pieza'); return; }
+  G.enviar({ t: 'pedido', id: G.uid(), nombre: $('#m-nombre').value.trim() || 'Cliente', modo: mm.modo, items: mm.items, origen: 'mano' });
+  $('#modal').classList.remove('on');
+};
+
+$('#cerrar-dia').onclick = () => { if (confirm('¿Cerrar el día? La lista empieza de cero (descarga antes la bitácora si la quieres guardar).')) G.enviar({ t: 'reinicio' }); };
+$('#exportar').onclick = () => {
+  const filas = [['Numero', 'Hora', 'Nombre', 'Telefono', 'Pedido', 'Donde', 'Origen', 'Estado']].concat(G.E.pedidos.map(p =>
+    [p.num, G.hora(p.ts), p.nombre, p.tel || '', G.textoItems(p.items), p.modo, p.origen, p.estado]));
+  const csv = '﻿' + filas.map(f => f.map(x => '"' + String(x).replace(/"/g, '""') + '"').join(',')).join('\n');
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' }));
+  a.download = 'bitacora-guera-' + new Date().toISOString().slice(0, 10) + '.csv'; a.click();
+};
+
+pintar();
+G.iniciar();
+</script>
+</body>
+</html>
