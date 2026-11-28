@@ -118,7 +118,7 @@ function menuTexto(){
 // ---------- conversación ----------
 function recibir(txt){
   burbuja(esc(txt), 'yo');
-  const n = norm(txt);
+  const n = norm(txt).replace(/^[^a-z0-9]+/, '').trim();
   if (/horario|abren|cierran|hora/.test(n) && C.paso !== 'nombre') return bot('Abrimos <b>[horario real de la Güera]</b>. Puedes dejar tu pedido por aquí y te avisamos cuando esté. 😊');
   if (/donde|ubicacion|direccion/.test(n) && C.paso !== 'nombre') return bot('Estamos en <b>[dirección real]</b>. 📍');
   if (/precio|cuesta|cuanto|cobran/.test(n) && C.paso !== 'nombre') return bot('Los precios te los damos al pagar en el local 😊 ¿Qué te preparamos?');
@@ -135,7 +135,7 @@ function recibir(txt){
     C.nombre = C.nombre.charAt(0).toUpperCase() + C.nombre.slice(1); C.paso = 'confirmar'; guarda(); return confirmar();
   }
   if (C.paso === 'confirmar') {
-    if (/^(si|sí|va|ok|dale|claro|correcto|mandalo|confirmo|listo)/.test(n) || /mandar|cocina/.test(n)) return mandar();
+    if (/^(si|sí|va|ok|dale|claro|correcto|mandalo|confirmo|listo)/.test(n) || /mand|cocina/.test(n)) return mandar();
     if (/cambiar|no\b|otra vez|borra/.test(n)) { C.items = {}; C.paso = 'pidiendo'; guarda(); return bot('Va, empecemos de nuevo. ¿Qué te preparamos?', ['Ver menú']); }
   }
   // ¿trae pedido?
@@ -167,7 +167,7 @@ function mandar(){
   Object.keys(C.items).forEach(k => { if (!G.hayItem(k)) delete C.items[k]; });
   if (!G.totalPiezas(C.items)) { C.paso = 'pidiendo'; guarda(); return bot('Uy, lo que pediste se acaba de terminar 😔 ¿Te preparo otra cosa?', ['Ver menú']); }
   const m = G.enviar({ t: 'pedido', id: G.uid(), nombre: C.nombre, tel: '4420000000', modo: C.modo, items: { ...C.items }, origen: 'wa' });
-  C.pedido = m.id; C.items = {}; C.paso = 'esperando'; C.avisos = {}; guarda();
+  C.pedido = m.id; C.items = {}; C.modo = null; C.paso = 'esperando'; C.avisos = {}; guarda();
   setTimeout(() => { const p = G.E.porId[m.id]; bot(`¡Listo! ✅ Ya está en la cocina.\nTu número es el <b>#${p ? p.num : '—'}</b>. Te aviso por aquí en cuanto esté. 🫓`); }, 400);
 }
 // avisos que llegan de la cocina
