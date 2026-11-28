@@ -119,9 +119,12 @@ function menuTexto(){
 function recibir(txt){
   burbuja(esc(txt), 'yo');
   const n = norm(txt).replace(/^[^a-z0-9]+/, '').trim();
-  if (/horario|abren|cierran|hora/.test(n) && C.paso !== 'nombre') return bot('Abrimos <b>[horario real de la Güera]</b>. Puedes dejar tu pedido por aquí y te avisamos cuando esté. 😊');
-  if (/donde|ubicacion|direccion/.test(n) && C.paso !== 'nombre') return bot('Estamos en <b>[dirección real]</b>. 📍');
-  if (/precio|cuesta|cuanto|cobran/.test(n) && C.paso !== 'nombre') return bot('Los precios te los damos al pagar en el local 😊 ¿Qué te preparamos?');
+  const libre = C.paso !== 'nombre';
+  if (libre && /horario|abren|abierto|cierran|\bhoras?\b/.test(n)) return bot('Abrimos a las <b>7:30 p.m.</b> 🌙\nSi quieres, déjame tu pedido por aquí y te avisamos cuando esté. 😊', ['Ver menú']);
+  if (libre && /donde|ubicacion|direccion|como llego|mapa/.test(n)) return bot('Estamos en <b>Técnicos y Manuales 30, San Nicolás Tolentino, Iztapalapa</b>, CP 09890. 📍\n<a href="https://maps.google.com/?q=Quesadillas+de+La+G%C3%BCera+Tecnicos+y+Manuales+30+Iztapalapa" target="_blank" style="color:#53BDEB">Abrir en el mapa</a>');
+  if (libre && /tarjeta|transferencia|efectivo|pago|pagar|aceptan/.test(n)) return bot('Por ahora <b>sólo aceptamos efectivo</b> 💵');
+  if (libre && /reserva|apartar mesa/.test(n)) return bot('No manejamos reservaciones, pero tu pedido sí: lo mandas por aquí y te avisamos cuando esté listo. 😉');
+  if (libre && /precio|cuesta|cuanto|cobran/.test(n)) return bot('Los precios te los damos al pagar; en promedio son entre <b>$100 y $200 por persona</b>. Es <b>sólo efectivo</b> 💵\n¿Qué te preparamos?', ['Ver menú']);
   if (/^(menu|ver menu|que hay|que tienen)/.test(n) || /que (guisados|hay|tienen)/.test(n)) { if (C.paso === 'nuevo' || C.paso === 'listo') C.paso = 'pidiendo'; guarda(); return bot('Esto es lo que hay hoy:\n\n' + menuTexto() + '\n\nEscríbeme tu pedido así: <b>«2 de queso y 1 combinada de chicharrón con queso»</b>', ['2 de queso y 1 de tinga', '1 combinada de hongos con queso']); }
 
   if (C.paso === 'modo') {
@@ -155,12 +158,12 @@ function recibir(txt){
   }
   if (C.paso === 'nuevo' || C.paso === 'listo' || /hola|buen|que tal/.test(n)) {
     C.paso = 'pidiendo'; guarda();
-    return bot('¡Hola! 👋 Soy el asistente de <b>Quesadillas de la Güera</b> 🫓\nTe tomo tu pedido por aquí y te aviso cuando esté listo.\n\n' + menuTexto(), ['2 de queso y 1 de tinga', '1 combinada de chicharrón con queso', 'Ver menú']);
+    return bot('¡Hola! 👋 Soy el asistente de <b>Quesadillas de la Güera</b> 🫓\nTe tomo tu pedido por aquí y te aviso cuando esté listo.\n🌙 Abrimos 7:30 p.m. · 💵 Sólo efectivo\n\n' + menuTexto(), ['2 de queso y 1 de tinga', '1 combinada de chicharrón con queso', 'Ver menú']);
   }
   bot('No te entendí bien 😅 Escríbeme qué quieres, por ejemplo: <b>«3 de queso y 1 tostada de pata»</b>', ['Ver menú']);
 }
 function confirmar(pre){
-  const txt = (pre ? pre + '\n\n' : '') + `Tu pedido, <b>${esc(C.nombre)}</b>:\n${textoPedido(C.items)}\n${C.modo === 'aqui' ? '🍽️ Para comer aquí' : '🛍️ Para llevar'}\n\n¿Lo mando a la cocina?`;
+  const txt = (pre ? pre + '\n\n' : '') + `Tu pedido, <b>${esc(C.nombre)}</b>:\n${textoPedido(C.items)}\n${C.modo === 'aqui' ? '🍽️ Para comer aquí' : '🛍️ Para llevar'}\n💵 Sólo efectivo\n\n¿Lo mando a la cocina?`;
   bot(txt, ['✅ Sí, mándalo', '✏️ Cambiar pedido']);
 }
 function mandar(){
